@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#1E1B4B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Propor Raisonnement">
+<title>Propor - Raisonnement</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --indigo:#4338CA;--indigo2:#818CF8;--indigo3:#E0E7FF;
+  --green:#16A34A;--green2:#4ADE80;--greenb:#DCFCE7;
+  --red:#DC2626;--red2:#F87171;--redb:#FEE2E2;
+  --orange:#EA580C;--orange2:#FB923C;--orangeb:#FFEDD5;
+  --gold:#D97706;--gold2:#FCD34D;
+  --teal:#0D9488;--teal2:#5EEAD4;
+  --bg:#F5F3FF;--bg2:#fff;--bg3:#EDE9FE;
+  --txt:#1E1B4B;--txt2:#6B7280;
+  --radius:16px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Nunito',system-ui,sans-serif;color:var(--txt);font-size:16px}
+#app{height:100vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--indigo);position:sticky;top:0;z-index:50;border-bottom:2px solid rgba(255,255,255,.1)}
+.topbar-title{font-size:15px;font-weight:900;color:#fff}
+.topbar-xp{background:var(--gold2);color:var(--txt);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:800}
+
+.screen{display:none;padding:16px;padding-bottom:60px}
+.screen.active{display:block}
+
+/* HOME */
+.home-banner{background:linear-gradient(135deg,#1E1B4B,#312E81,#4338CA);border-radius:var(--radius);padding:22px 18px;margin-bottom:16px;text-align:center;border:2px solid var(--indigo2)}
+.home-icon{font-size:52px;margin-bottom:10px;animation:bob 2.5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.home-title{font-size:22px;font-weight:900;color:#fff;margin-bottom:4px}
+.home-sub{font-size:13px;color:var(--indigo2);line-height:1.5}
+.xp-row{background:var(--bg2);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;border:2px solid var(--indigo3)}
+.xp-icon{font-size:30px}
+.xp-info{flex:1}
+.xp-lbl{font-size:11px;font-weight:800;color:var(--txt2);text-transform:uppercase;letter-spacing:.05em}
+.xp-val{font-size:20px;font-weight:900;color:var(--indigo)}
+.xp-bar{height:7px;background:var(--indigo3);border-radius:4px;overflow:hidden;margin-top:4px}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--indigo),var(--indigo2));border-radius:4px;transition:width .6s}
+.sec-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--txt2);margin-bottom:12px}
+.mods{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.mod-card{border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:transform .1s;border:2.5px solid;position:relative}
+.mod-card:active{transform:scale(0.97)}
+.mod-hdr{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.mod-ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.mod-inf{flex:1}
+.mod-nm{font-size:13px;font-weight:800;margin-bottom:2px}
+.mod-ds{font-size:11px;color:var(--txt2);line-height:1.3}
+.mod-tags{display:flex;gap:6px;flex-wrap:wrap}
+.mod-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(0,0,0,.07)}
+.mod-done{position:absolute;top:10px;right:12px;font-size:20px}
+.c-indigo{background:var(--indigo3);border-color:var(--indigo)}.c-indigo .mod-nm{color:var(--indigo)}.c-indigo .mod-ico{background:rgba(67,56,202,.15)}
+.c-teal{background:#CCFBF1;border-color:var(--teal)}.c-teal .mod-nm{color:var(--teal)}.c-teal .mod-ico{background:rgba(13,148,136,.15)}
+.c-orange{background:var(--orangeb);border-color:var(--orange)}.c-orange .mod-nm{color:var(--orange)}.c-orange .mod-ico{background:rgba(234,88,12,.15)}
+.c-gold{background:#FFFBEB;border-color:var(--gold)}.c-gold .mod-nm{color:var(--gold)}.c-gold .mod-ico{background:rgba(217,119,6,.15)}
+.c-green{background:var(--greenb);border-color:var(--green)}.c-green .mod-nm{color:var(--green)}.c-green .mod-ico{background:rgba(22,163,74,.15)}
+
+/* SESSION HEADER */
+.sess-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.btn-back{background:var(--indigo3);border:none;color:var(--indigo);width:38px;height:38px;border-radius:12px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800}
+.q-prog-wrap{flex:1}
+.q-prog-lbl{font-size:10px;font-weight:700;color:var(--txt2);margin-bottom:2px;text-align:right}
+.q-prog{height:8px;background:var(--indigo3);border-radius:4px;overflow:hidden}
+.q-pfill{height:100%;border-radius:4px;transition:width .4s;background:var(--indigo)}
+.lives-wrap{display:flex;gap:2px}
+.heart{font-size:16px;transition:opacity .3s}
+.heart.lost{opacity:.15;filter:grayscale(1)}
+
+/* PHASE INDICATOR */
+.phase-bar{display:flex;align-items:center;gap:6px;margin-bottom:14px;padding:10px 14px;border-radius:var(--radius);border:2px solid}
+.phase-bar.p1{background:#EFF6FF;border-color:#60A5FA}
+.phase-bar.p2{background:#FFF7ED;border-color:var(--orange2)}
+.phase-bar.p3{background:var(--greenb);border-color:var(--green2)}
+.phase-icon{font-size:24px;flex-shrink:0}
+.phase-info{flex:1}
+.phase-title{font-size:13px;font-weight:900}
+.phase-bar.p1 .phase-title{color:#1D4ED8}
+.phase-bar.p2 .phase-title{color:var(--orange)}
+.phase-bar.p3 .phase-title{color:var(--green)}
+.phase-desc{font-size:11px;color:var(--txt2);margin-top:1px}
+
+/* MINI TIMER — uniquement sur phase 1 */
+.mini-timer{display:flex;align-items:center;gap:8px;background:var(--bg2);border-radius:10px;padding:6px 12px;border:2px solid #60A5FA;margin-bottom:12px}
+.mini-timer-ring{position:relative;width:36px;height:36px;flex-shrink:0}
+.mini-timer-ring svg{transform:rotate(-90deg)}
+.mini-timer-ring circle{fill:none;stroke-width:4;stroke-linecap:round}
+.mini-tbg{stroke:var(--indigo3)}
+.mini-tfg{stroke:#3B82F6;transition:stroke-dashoffset .9s linear,stroke .3s}
+.mini-tfg.warn{stroke:var(--orange2)}
+.mini-tfg.urgent{stroke:var(--red2)}
+.mini-tnum{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:900;color:var(--txt)}
+.mini-timer-info{flex:1}
+.mini-timer-lbl{font-size:11px;font-weight:700;color:#1D4ED8}
+.mini-timer-sub{font-size:10px;color:var(--txt2)}
+.mini-timer.hidden{display:none}
+
+/* ENONCE */
+.enonce-card{background:var(--bg2);border-radius:var(--radius);padding:16px;margin-bottom:12px;border:2px solid var(--indigo3)}
+.enonce-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--txt2);margin-bottom:8px}
+.enonce-text{font-size:15px;font-weight:700;color:var(--txt);line-height:1.6}
+.enonce-text b{color:var(--indigo)}
+.enonce-table{width:100%;border-collapse:collapse;margin:10px 0;border-radius:8px;overflow:hidden;font-size:13px}
+.enonce-table th{background:var(--indigo);color:#fff;padding:7px 10px;text-align:center;font-weight:800;font-size:12px}
+.enonce-table td{background:var(--indigo3);padding:7px 10px;text-align:center;border:1px solid var(--bg2);font-weight:700}
+.enonce-table td.unk{background:#FEF9C3;color:var(--gold);font-weight:900}
+
+/* PHASE 1 : MÉTHODE */
+.methode-question{font-size:15px;font-weight:800;color:var(--txt);margin-bottom:12px;line-height:1.4}
+.methode-choices{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.methode-btn{background:var(--bg2);border:2.5px solid var(--indigo3);color:var(--txt);border-radius:var(--radius);padding:13px 16px;font-size:14px;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;text-align:left;transition:border-color .1s,background .1s;line-height:1.3}
+.methode-btn:active{transform:scale(.98)}
+.methode-btn.ok{background:var(--greenb);border-color:var(--green2);color:var(--green)}
+.methode-btn.ko{background:var(--redb);border-color:var(--red2);color:var(--red)}
+.methode-btn:disabled{cursor:default}
+.why-box{background:var(--indigo3);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;display:none}
+.why-title{font-size:12px;font-weight:800;color:var(--indigo);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.why-text{font-size:13px;color:var(--txt);line-height:1.6;font-weight:600}
+
+/* PHASE 2 : ÉTAPES */
+.steps-area{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.step-blk{background:var(--bg2);border:2.5px solid var(--indigo3);border-radius:var(--radius);padding:14px;transition:border-color .2s}
+.step-blk.active{border-color:var(--orange)}
+.step-blk.done{border-color:var(--green2);background:rgba(22,163,74,.04)}
+.step-blk.locked{opacity:.38;pointer-events:none}
+.step-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.step-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;background:var(--indigo3);color:var(--txt2)}
+.step-dot.active{background:var(--orange);color:#fff}
+.step-dot.done{background:var(--green);color:#fff}
+.step-lbl{font-size:13px;font-weight:700;color:var(--txt2)}
+.step-lbl.active{color:var(--txt);font-weight:800}
+.step-explain{font-size:13px;color:var(--txt);font-weight:600;background:var(--orangeb);border-radius:8px;padding:8px 12px;margin-bottom:8px;line-height:1.5}
+.step-explain b{color:var(--orange);font-weight:800}
+.step-note{font-size:11px;color:var(--txt2);font-style:italic;margin-bottom:8px}
+.step-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step-inp{width:100px;background:var(--indigo3);border:2px solid var(--indigo3);color:var(--txt);border-radius:10px;padding:10px;font-size:18px;font-weight:800;font-family:'Nunito',sans-serif;text-align:center;transition:border-color .15s}
+.step-inp:focus{outline:none;border-color:var(--indigo)}
+.step-inp.ok{border-color:var(--green2);background:var(--greenb);color:var(--green)}
+.step-inp.ko{border-color:var(--red2);background:var(--redb);color:var(--red)}
+.step-inp:disabled{cursor:default}
+.step-unit{font-size:13px;font-weight:700;color:var(--gold);white-space:nowrap}
+.step-btn{background:var(--indigo);border:none;color:#fff;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer}
+.step-btn:disabled{opacity:.4;cursor:default}
+.step-fb{font-size:12px;font-weight:700;margin-top:6px;min-height:16px;line-height:1.4}
+.step-fb.ok{color:var(--green)}
+.step-fb.ko{color:var(--red)}
+
+/* PHASE 3 : VALIDATION */
+.validation-area{margin-bottom:12px}
+.val-question{font-size:15px;font-weight:800;color:var(--txt);margin-bottom:10px;line-height:1.4}
+.val-choices{display:flex;flex-direction:column;gap:8px}
+.val-btn{background:var(--bg2);border:2.5px solid var(--greenb);color:var(--txt);border-radius:var(--radius);padding:12px 14px;font-size:14px;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;text-align:left;line-height:1.3}
+.val-btn:active{transform:scale(.98)}
+.val-btn.ok{background:var(--greenb);border-color:var(--green2);color:var(--green)}
+.val-btn.ko{background:var(--redb);border-color:var(--red2);color:var(--red)}
+.val-btn:disabled{cursor:default}
+
+/* ERREUR REPERE */
+.error-demo{background:var(--redb);border:2px solid var(--red2);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.error-demo-title{font-size:11px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.error-line{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(220,38,38,.15);font-size:13px;font-weight:600;color:var(--txt)}
+.error-line:last-child{border-bottom:none}
+.error-num{width:20px;color:var(--txt2);font-size:11px;font-weight:700;flex-shrink:0}
+.error-gap{flex:1;background:#FFF0F0;border:2px dashed var(--red2);border-radius:8px;padding:8px 12px;color:var(--red);font-size:13px;font-weight:700;font-style:italic}
+
+/* ORDRE ÉTAPES */
+.order-area{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.order-item{background:var(--bg2);border:2.5px solid var(--indigo3);border-radius:var(--radius);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.order-sel{background:var(--indigo3);border:2px solid var(--indigo3);color:var(--txt);border-radius:8px;padding:6px 8px;font-size:13px;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;width:56px}
+.order-txt{font-size:13px;color:var(--txt);flex:1;line-height:1.4;font-weight:600}
+.order-item.ok{border-color:var(--green2)}
+.order-item.ko{border-color:var(--red2)}
+
+/* FEEDBACK GÉNÉRAL */
+.feedback{border-radius:var(--radius);padding:12px 16px;margin-bottom:12px;display:none;animation:sUp .2s ease}
+@keyframes sUp{from{transform:translateY(6px);opacity:0}to{transform:translateY(0);opacity:1}}
+.feedback.ok{background:var(--greenb);border:2px solid var(--green2)}
+.feedback.ko{background:var(--redb);border:2px solid var(--red2)}
+.feedback .fbt{font-size:14px;font-weight:800;margin-bottom:3px}
+.feedback.ok .fbt{color:var(--green)}
+.feedback.ko .fbt{color:var(--red)}
+.feedback .fbd{font-size:13px;color:var(--txt2);line-height:1.5}
+.feedback .fbd b{color:var(--indigo);font-weight:800}
+
+/* BUTTONS */
+.btn-next{display:none;width:100%;background:var(--indigo);border:none;color:#fff;border-radius:var(--radius);padding:14px;font-size:15px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;margin-bottom:8px}
+.btn-primary{display:block;width:100%;background:var(--indigo);border:none;color:#fff;border-radius:var(--radius);padding:14px;font-size:15px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;margin-bottom:8px;text-align:center}
+.btn-secondary{display:block;width:100%;background:var(--bg2);border:2px solid var(--indigo3);color:var(--txt2);border-radius:var(--radius);padding:12px;font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;text-align:center;margin-bottom:8px}
+.btn-check{background:var(--teal);border:none;color:#fff;border-radius:var(--radius);padding:12px 18px;font-size:14px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer}
+
+/* RESULTS */
+.res-hero{text-align:center;padding:20px 0 16px}
+.res-emb{font-size:68px;margin-bottom:10px}
+.res-title{font-size:24px;font-weight:900;color:var(--indigo);margin-bottom:4px}
+.res-sub{font-size:13px;color:var(--txt2)}
+.enc-box{border-radius:var(--radius);padding:14px;margin-bottom:14px;text-align:center;border:2px solid var(--indigo2);background:var(--indigo3)}
+.enc-star{font-size:32px;margin-bottom:5px}
+.enc-txt{font-size:13px;font-weight:700;color:var(--txt);line-height:1.5}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:var(--bg2);border:2px solid var(--indigo3);border-radius:var(--radius);padding:12px;text-align:center}
+.stat-val{font-size:24px;font-weight:900;color:var(--indigo)}
+.stat-lbl{font-size:11px;font-weight:700;color:var(--txt2);margin-top:2px}
+.errors-box{background:var(--redb);border:2px solid var(--red2);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.errors-title{font-size:12px;font-weight:800;color:var(--red);margin-bottom:8px;text-transform:uppercase}
+.error-item{background:rgba(255,255,255,.6);border-radius:10px;padding:8px 12px;margin-bottom:6px}
+.error-q{font-size:12px;font-weight:700;color:var(--txt)}
+.error-a{font-size:12px;font-weight:800;color:var(--green);margin-top:2px}
+
+/* TIMEOUT */
+.to-ov{position:fixed;inset:0;background:rgba(30,27,75,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;text-align:center;padding:28px}
+.to-ov.hidden{display:none}
+.to-icon{font-size:68px;margin-bottom:14px}
+.to-title{font-size:24px;font-weight:900;color:#fff;margin-bottom:8px}
+.to-msg{font-size:13px;color:rgba(255,255,255,.8);margin-bottom:22px;line-height:1.6}
+.to-retry{background:var(--indigo);border:none;color:#fff;border-radius:var(--radius);padding:14px 32px;font-size:16px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;margin-bottom:10px;width:100%;max-width:260px;display:block}
+.to-home{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);color:#fff;border-radius:var(--radius);padding:12px 32px;font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;width:100%;max-width:260px;display:block}
+
+/* CONFETTI */
+.confetti-wrap{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:300}
+.confetto{position:absolute;border-radius:2px;animation:cffall linear forwards}
+@keyframes cffall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-title">&#129504; Propor - Raisonnement</div>
+    <div class="topbar-xp">&#11088; <span id="xp-disp">0</span> XP</div>
+  </div>
+
+  <!-- HOME -->
+  <div id="screen-home" class="screen active">
+    <div class="home-banner">
+      <div class="home-icon">&#129504;</div>
+      <div class="home-title">Apprendre a raisonner</div>
+      <div class="home-sub">3 phases par exercice : Methode &#8594; Etapes &#8594; Validation<br>Le timer s'arrete pendant les calculs !</div>
+    </div>
+    <div class="xp-row">
+      <div class="xp-icon">&#11088;</div>
+      <div class="xp-info">
+        <div class="xp-lbl">Progression</div>
+        <div class="xp-val" id="xp-count">0 XP</div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="sec-title">Modules</div>
+    <div class="mods" id="mods-list"></div>
+  </div>
+
+  <!-- SESSION -->
+  <div id="screen-session" class="screen">
+    <div class="sess-hdr">
+      <button class="btn-back" id="btn-back">&#8592;</button>
+      <div class="q-prog-wrap">
+        <div class="q-prog-lbl" id="q-lbl">1/5</div>
+        <div class="q-prog"><div class="q-pfill" id="q-pfill" style="width:0%"></div></div>
+      </div>
+      <div class="lives-wrap" id="lives-wrap"></div>
+    </div>
+    <!-- Mini timer visible uniquement phase 1 -->
+    <div class="mini-timer hidden" id="mini-timer">
+      <div class="mini-timer-ring">
+        <svg width="36" height="36" viewBox="0 0 36 36">
+          <circle class="mini-tbg" cx="18" cy="18" r="13"/>
+          <circle class="mini-tfg" id="mini-fg" cx="18" cy="18" r="13" stroke-dasharray="81.7" stroke-dashoffset="0"/>
+        </svg>
+        <div class="mini-tnum" id="mini-tnum">30</div>
+      </div>
+      <div class="mini-timer-info">
+        <div class="mini-timer-lbl">&#9201; Timer methode</div>
+        <div class="mini-timer-sub">Trouve la bonne methode rapidement !</div>
+      </div>
+    </div>
+    <div id="session-content"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="screen">
+    <div class="res-hero">
+      <div class="res-emb" id="res-emb">&#127942;</div>
+      <div class="res-title" id="res-title">Bravo !</div>
+      <div class="res-sub" id="res-sub"></div>
+    </div>
+    <div class="enc-box">
+      <div class="enc-star" id="enc-star">&#11088;</div>
+      <div class="enc-txt" id="enc-txt"></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-val" id="res-ok">0/0</div><div class="stat-lbl">Methodes correctes</div></div>
+      <div class="stat"><div class="stat-val" id="res-xp">+0</div><div class="stat-lbl">XP gagnes</div></div>
+    </div>
+    <div id="res-errors"></div>
+    <button class="btn-primary" id="btn-retry">&#128260; Recommencer</button>
+    <button class="btn-secondary" id="btn-home-res">&#127968; Accueil</button>
+  </div>
+</div>
+
+<div class="to-ov hidden" id="to-ov">
+  <div class="to-icon">&#9201;</div>
+  <div class="to-title" id="to-title">Temps ecoule !</div>
+  <div class="to-msg" id="to-msg">Tu as manque de temps pour choisir la methode.<br>Recommence - la rapidite s'apprend !</div>
+  <button class="to-retry" id="to-retry">&#128260; Recommencer</button>
+  <button class="to-home" id="to-home">&#127968; Accueil</button>
+</div>
+<div class="confetti-wrap" id="confetti-wrap"></div>
+
+<script>
+// ============================================================
+// MODULES - Exercices de RAISONNEMENT
+// ============================================================
+var MODULES = [
+{
+  id:'m1', name:'Module 1 - Quelle methode choisir ?',
+  ico:'&#129504;', color:'c-indigo',
+  desc:'Identifier la bonne methode avant de calculer',
+  xp:80, lives:3,
+  exos:[
+    // TYPE 'methode_steps' : phase 1 = choisir methode, phase 2 = etapes, phase 3 = validation
+    {
+      type:'methode_steps',
+      enonce:'6 gateaux coutent 6,60 euros. Sachant que tous les gateaux coutent le meme prix, combien coutent 9 gateaux ?',
+      phase1:{
+        question:'Quelle est la meilleure methode pour resoudre ce probleme ?',
+        timer:30,
+        choices:[
+          {text:'&#128296; Passage par l\'unite : je trouve le prix de 1 gateau, puis je multiplie par 9', correct:true, why:'C\'est la methode la plus adaptee : 6,60 / 6 = prix d\'1 gateau, puis x 9. Les nombres se divisent bien.'},
+          {text:'&#10005; Produit en croix : je pose le tableau et je calcule en croix', correct:false, why:'Le produit en croix fonctionne aussi, mais le passage par l\'unite est plus rapide ici.'},
+          {text:'&#10133; Addition de colonnes : j\'additionne des colonnes connues', correct:false, why:'Impossible ici : on ne connait que le prix de 6 gateaux, pas d\'autres colonnes.'}
+        ]
+      },
+      phase2:{
+        titre:'Maintenant detaille toutes les etapes (le chrono est en pause !)',
+        steps:[
+          {lbl:'Etape 1 : Prix d\'1 gateau (je divise par 6)',
+           explain:'Je passe par <b>l\'unite</b> : je cherche le prix de 1 seul gateau en divisant le prix total par la quantite.',
+           note:'Pose le calcul sur ta feuille : 6,60 / 6 = ?',
+           ans:'1.1', unit:'euro', fb:'Oui ! 6,60 / 6 = 1,10 euro pour 1 gateau.'},
+          {lbl:'Etape 2 : Prix de 9 gateaux (je multiplie par 9)',
+           explain:'Maintenant que je connais le prix de <b>1</b> gateau, je multiplie par <b>9</b>.',
+           note:'Pose le calcul : 9 x 1,10 = ?',
+           ans:'9.9', unit:'euros', fb:'Parfait ! 9 x 1,10 = 9,90 euros.'},
+          {lbl:'Conclusion (obligatoire sur la copie !)',
+           explain:'La <b>conclusion</b> repond a la question posee avec les unites.',
+           note:'Complete : "Donc 9 gateaux coutent ... euros."',
+           ans:'9.9', unit:'euros', fb:'Bravo ! La conclusion montre que tu as compris le probleme.'}
+        ]
+      },
+      phase3:{
+        question:'Comment verifier que ta reponse est coherente ?',
+        choices:[
+          {text:'9,90 euros > 6,60 euros, et 9 gateaux > 6 gateaux. C\'est coherent : plus de gateaux = plus cher.', correct:true},
+          {text:'Je refais le calcul une 2e fois pour etre sur.', correct:false},
+          {text:'Je n\'ai pas besoin de verifier.', correct:false}
+        ],
+        explain:'La verification de coherence est une etape professionnelle : si j\'achete plus de gateaux, je dois payer plus. 9,90 > 6,60 : logique !'
+      }
+    },
+    {
+      type:'methode_steps',
+      enonce:'Pour realiser 30 crepes, il faut 500 g de farine. Combien de grammes de farine pour 15 crepes ?',
+      phase1:{
+        question:'Quelle methode utilises-tu ? Justifie ton choix.',
+        timer:30,
+        choices:[
+          {text:'&#128296; Multiplication de colonne : 15 = 30 / 2, donc je divise par 2', correct:true, why:'Excellent ! 15 crepes = moitie de 30 crepes. Donc farine = 500 / 2. C\'est la methode la plus rapide ici.'},
+          {text:'&#10005; Passage par l\'unite : farine pour 1 crepe, puis x 15', correct:false, why:'Ca marche aussi, mais 500/30 donne un nombre a virgule. La methode x1/2 est plus elegante.'},
+          {text:'&#10133; Addition de colonnes : 15 = 10 + 5', correct:false, why:'On ne connait pas la farine pour 10 crepes ni pour 5 crepes. Cette methode ne fonctionne pas ici.'}
+        ]
+      },
+      phase2:{
+        titre:'Detaille les etapes :',
+        steps:[
+          {lbl:'Etape 1 : Observe le lien entre 30 et 15',
+           explain:'15 = 30 / <b>2</b>. Donc le nombre de crepes est <b>divise par 2</b>.',
+           note:'Dans un tableau proportionnel, si on divise la quantite par 2, on divise aussi la farine par 2.',
+           ans:'2', unit:'(diviseur)', fb:'Oui ! 15 = 30 / 2. Le facteur est 1/2.'},
+          {lbl:'Etape 2 : Applique le meme rapport a la farine',
+           explain:'Si les crepes sont divisees par 2, la farine est aussi <b>divisee par 2</b>.',
+           note:'Pose le calcul : 500 / 2 = ?',
+           ans:'250', unit:'g', fb:'Parfait ! 500 / 2 = 250 g de farine.'},
+          {lbl:'Conclusion',
+           explain:'Reponds a la question avec les unites.',
+           note:'"Donc pour 15 crepes, il faut ... g de farine."',
+           ans:'250', unit:'g', fb:'Bravo ! Demonstration complete.'}
+        ]
+      },
+      phase3:{
+        question:'Est-ce que 250 g pour 15 crepes est coherent avec 500 g pour 30 crepes ?',
+        choices:[
+          {text:'Oui : 15 crepes = moitie de 30, et 250 g = moitie de 500 g. Le rapport est respecte.', correct:true},
+          {text:'Non : il faudrait plus de farine pour moins de crepes.', correct:false},
+          {text:'Je ne peux pas verifier.', correct:false}
+        ],
+        explain:'Parfait ! La proportionnalite signifie que le rapport est constant : 500/30 = 250/15 = 16,67 g par crepe.'
+      }
+    },
+    {
+      type:'ordre',
+      enonce:'2 kg de pommes coutent 5 euros. Combien coutent 8 kg ?',
+      question:'Remets les etapes de la demonstration dans le bon ordre :',
+      items:[
+        {text:'Conclusion : donc 8 kg de pommes coutent 20 euros.', correct:4},
+        {text:'Je remarque que 8 = 2 x 4. Je multiplie la colonne par 4.', correct:2},
+        {text:'Je pose le tableau : Quantite : 2 | 8 et Prix : 5 | ?', correct:1},
+        {text:'Prix pour 8 kg : 5 x 4 = 20 euros.', correct:3}
+      ],
+      explain:'L\'ordre correct est : 1) Poser le tableau, 2) Identifier le facteur, 3) Calculer, 4) Conclure. Sans conclusion = points perdus !'
+    }
+  ]
+},
+{
+  id:'m2', name:'Module 2 - Repere l\'erreur !',
+  ico:'&#128269;', color:'c-teal',
+  desc:'Analyser une demonstration et trouver ce qui ne va pas',
+  xp:100, lives:3,
+  exos:[
+    {
+      type:'erreur',
+      enonce:'Un eleve a fait cette demonstration. Elle contient une erreur.',
+      context:'Probleme : 2 kg de pommes coutent 5 euros. Combien coutent 8 kg ?',
+      demo:[
+        {num:1, text:'Je pose le tableau : 2 | 8 et 5 | x'},
+        {num:2, text:'Produit en croix : 2 x 5 = 10', isGap:true},
+        {num:3, text:'x = 10 / 8 = 1,25 euro'},
+        {num:4, text:'Donc 8 kg coutent 1,25 euro.'}
+      ],
+      question:'Quelle etape contient l\'erreur et pourquoi ?',
+      choices:[
+        {text:'Etape 2 : le produit en croix doit etre 8 x 5 = 40, pas 2 x 5.', correct:true},
+        {text:'Etape 3 : il faut diviser par 2, pas par 8.', correct:false},
+        {text:'Etape 1 : le tableau est mal pose.', correct:false},
+        {text:'Etape 4 : la conclusion est fausse mais les calculs sont bons.', correct:false}
+      ],
+      explain:'Le produit en croix : on multiplie les termes DIAGONAUX. 8 et 5 sont en diagonale, pas 2 et 5. La bonne demonstration : 8 x 5 = 40, puis x = 40 / 2 = 20 euros.'
+    },
+    {
+      type:'erreur',
+      enonce:'Un eleve a fait cette demonstration. Trouve ce qui manque.',
+      context:'Probleme : 9 eleves sur 25 sont absents. Quel pourcentage ?',
+      demo:[
+        {num:1, text:'Je pose le tableau : 25 | 100 et 9 | t'},
+        {num:2, text:'t = 9 x 100 / 25 = 36', isGap:false},
+        {num:3, text:'', isGap:true},
+        {num:4, text:''}
+      ],
+      question:'Qu\'est-ce qui manque dans cette demonstration ?',
+      choices:[
+        {text:'Il manque la conclusion : "Donc 36% des eleves sont absents."', correct:true},
+        {text:'Il manque le produit en croix intermediaire.', correct:false},
+        {text:'La demonstration est complete, rien ne manque.', correct:false},
+        {text:'Il manque l\'etape de division par 100.', correct:false}
+      ],
+      explain:'Sans conclusion, la demonstration est incomplete ! La prof enleve des points si la reponse finale n\'est pas formulee en phrase avec les unites : "Donc 36% des eleves sont absents."'
+    },
+    {
+      type:'erreur',
+      enonce:'Un eleve veut calculer 15% de 80 euros.',
+      context:'Voici sa demonstration :',
+      demo:[
+        {num:1, text:'15% de 80 = 80 + 15 = 95 euros', isGap:true},
+        {num:2, text:'Donc 15% de 80 euros = 95 euros.'}
+      ],
+      question:'L\'erreur est grave. Laquelle ?',
+      choices:[
+        {text:'Il a additionne au lieu de multiplier. Il fallait : 80 x 15 / 100 = 12 euros.', correct:true},
+        {text:'Il fallait diviser 80 par 15.', correct:false},
+        {text:'Il fallait multiplier 80 par 100 et diviser par 15.', correct:false},
+        {text:'La formule est bonne mais le calcul est faux.', correct:false}
+      ],
+      explain:'Pour prendre t% d\'un nombre : nombre x t / 100. Jamais nombre + t ! Ici : 80 x 15 / 100 = 1200 / 100 = 12 euros. L\'erreur donne 95 euros au lieu de 12 euros !'
+    },
+    {
+      type:'methode_steps',
+      enonce:'Dans un college de 840 eleves, 85% sont demi-pensionnaires. Combien sont externes ?',
+      phase1:{
+        question:'Dans quel ordre faut-il resoudre ce probleme ?',
+        timer:30,
+        choices:[
+          {text:'1) Calculer le nombre de demi-pensionnaires (85% de 840). 2) Soustraire pour trouver les externes.', correct:true, why:'Exact ! On ne peut pas trouver les externes directement. Il faut d\'abord calculer les demi-pensionnaires, puis soustraire.'},
+          {text:'Calculer directement 15% de 840 (100% - 85% = 15% = externes).', correct:false, why:'Bonne idee ! Cette methode est aussi correcte et plus rapide. Les externes = 15% de 840.'},
+          {text:'Diviser 840 par 85 pour trouver le coefficient.', correct:false, why:'Non. On cherche un nombre d\'eleves, pas un coefficient de proportionnalite.'}
+        ]
+      },
+      phase2:{
+        titre:'Methode 1 : calcul des demi-pensionnaires puis soustraction',
+        steps:[
+          {lbl:'Etape 1 : 85% de 840',
+           explain:'Je calcule le nombre de demi-pensionnaires : <b>840 x 85 / 100</b>',
+           note:'Pose le calcul : 840 x 85 = 71 400 puis / 100 = ?',
+           ans:'714', unit:'eleves', fb:'Oui ! 840 x 85 / 100 = 714 demi-pensionnaires.'},
+          {lbl:'Etape 2 : Nombre d\'externes',
+           explain:'Les externes = total - demi-pensionnaires = <b>840 - 714</b>',
+           note:'',
+           ans:'126', unit:'externes', fb:'Parfait ! 840 - 714 = 126 externes.'},
+          {lbl:'Conclusion',
+           explain:'Reponds a la question posee.',
+           note:'"Donc il y a ... eleves externes dans ce college."',
+           ans:'126', unit:'externes', fb:'Bravo ! Demonstration complete et claire.'}
+        ]
+      },
+      phase3:{
+        question:'Verification : 714 + 126 = ?',
+        choices:[
+          {text:'714 + 126 = 840. C\'est bien le total. La reponse est coherente !', correct:true},
+          {text:'714 + 126 = 940. Il y a une erreur quelque part.', correct:false},
+          {text:'Je n\'ai pas besoin de verifier.', correct:false}
+        ],
+        explain:'Toujours verifier : demi-pensionnaires + externes = total. 714 + 126 = 840. Parfait !'
+      }
+    }
+  ]
+},
+{
+  id:'m3', name:'Module 3 - Pourcentages : raisonnement',
+  ico:'&#37;', color:'c-orange',
+  desc:'Prendre un %, calculer un % - methode avant calcul',
+  xp:100, lives:3,
+  exos:[
+    {
+      type:'methode_steps',
+      enonce:'Une tablette de chocolat de 200 g contient 55% de sucre. Quelle masse de sucre ai-je mangee ?',
+      phase1:{
+        question:'Que signifie "55% de 200 g" ? Quelle operation cela implique ?',
+        timer:30,
+        choices:[
+          {text:'Multiplier 200 par 55 puis diviser par 100 : 200 x 55 / 100', correct:true, why:'Exact ! t% d\'un nombre = nombre x t / 100. C\'est la formule fondamentale des pourcentages.'},
+          {text:'Ajouter 55 a 200 : 200 + 55 = 255 g', correct:false, why:'Non ! On ne fait pas une addition. Un pourcentage, c\'est une multiplication par t/100.'},
+          {text:'Diviser 200 par 55 : 200 / 55', correct:false, why:'Non. On ne divise pas le total par le pourcentage. La formule est : total x t / 100.'}
+        ]
+      },
+      phase2:{
+        titre:'Detaille la demonstration :',
+        steps:[
+          {lbl:'Etape 1 : Ecris la formule avec les nombres',
+           explain:'t% d\'un nombre = nombre <b>x t / 100</b>. Ici : 200 x <b>55</b> / 100',
+           note:'Calcule d\'abord le numerateur : 200 x 55 = ?',
+           ans:'11000', unit:'', fb:'Oui ! 200 x 55 = 11 000.'},
+          {lbl:'Etape 2 : Divise par 100',
+           explain:'Divise le resultat par 100 pour obtenir le pourcentage.',
+           note:'11 000 / 100 = ?',
+           ans:'110', unit:'g', fb:'Parfait ! 11 000 / 100 = 110 g de sucre.'},
+          {lbl:'Conclusion',
+           explain:'Reponds a la question avec les unites.',
+           note:'"Donc j\'ai mange ... g de sucre."',
+           ans:'110', unit:'g', fb:'Bravo !'}
+        ]
+      },
+      phase3:{
+        question:'55% represente un peu plus de la moitie. 110 g sur 200 g, est-ce coherent ?',
+        choices:[
+          {text:'Oui : 110/200 = 0,55 = 55%. Et 110 g est bien un peu plus de la moitie de 200 g.', correct:true},
+          {text:'Non : 55% devrait donner plus de 150 g.', correct:false},
+          {text:'Je ne peux pas verifier sans recalculer.', correct:false}
+        ],
+        explain:'110 g = 55% de 200 g. Verification rapide : 50% de 200 = 100 g. 55% > 50%, donc 110 g > 100 g. Logique !'
+      }
+    },
+    {
+      type:'methode_steps',
+      enonce:'Dans une classe de 25 eleves, 10 sont des filles. Quel pourcentage de filles y a-t-il ?',
+      phase1:{
+        question:'On veut CALCULER un pourcentage (pas le prendre). Quelle methode ?',
+        timer:30,
+        choices:[
+          {text:'Produit en croix avec le tableau : 25 -> 100 et 10 -> t. t = 10 x 100 / 25', correct:true, why:'Oui ! Pour CALCULER un pourcentage, on pose le tableau et on fait le produit en croix.'},
+          {text:'Multiplier 10 par 25 et diviser par 100.', correct:false, why:'Non. Ca c\'est pour PRENDRE un pourcentage. Ici on veut le CALCULER.'},
+          {text:'Soustraire : 25 - 10 = 15%.', correct:false, why:'Non. On ne soustrait pas pour trouver un pourcentage.'}
+        ]
+      },
+      phase2:{
+        titre:'Demonstration avec le produit en croix :',
+        steps:[
+          {lbl:'Etape 1 : Pose le tableau',
+           explain:'25 eleves correspondent a <b>100%</b>. 10 eleves correspondent a <b>t%</b> (inconnu).',
+           note:'Le tableau : 25 | 100 et 10 | t',
+           ans:'100', unit:'(valeur 100%)', fb:'Oui ! 25 eleves = 100%. On cherche t.'},
+          {lbl:'Etape 2 : Produit en croix - numerateur',
+           explain:'Produit des termes diagonaux connus : <b>10 x 100</b>',
+           note:'10 x 100 = ?',
+           ans:'1000', unit:'', fb:'Oui ! 10 x 100 = 1 000.'},
+          {lbl:'Etape 3 : Divise par 25',
+           explain:'Divise par le dernier nombre connu pour trouver t.',
+           note:'1 000 / 25 = ?',
+           ans:'40', unit:'%', fb:'Parfait ! t = 1 000 / 25 = 40%.'},
+          {lbl:'Conclusion',
+           explain:'Reponds avec les unites.',
+           note:'"Donc il y a ...% de filles dans la classe."',
+           ans:'40', unit:'%', fb:'Bravo ! Demonstration complete.'}
+        ]
+      },
+      phase3:{
+        question:'10 filles sur 25 eleves. 40%, est-ce coherent ?',
+        choices:[
+          {text:'Oui : 10/25 = 0,40 = 40%. Et 40% est inferieur a 50%, donc moins de la moitie. Il y a bien moins de filles que de garcons.', correct:true},
+          {text:'Non : avec 10 sur 25, on devrait etre a 50%.', correct:false},
+          {text:'Je ne sais pas verifier.', correct:false}
+        ],
+        explain:'10/25 = 0,4 = 40%. La verification directe confirme le resultat. Toujours verifier avec la fraction !'
+      }
+    },
+    {
+      type:'ordre',
+      enonce:'Un article coute 30 euros. Il subit une reduction de 50% puis encore une reduction de 50%.',
+      question:'Remets dans l\'ordre les etapes du RAISONNEMENT (pas des calculs) :',
+      items:[
+        {text:'Conclusion : le prix final est 7,50 euros, pas 0 euro (deux -50% ne font pas -100%)', correct:4},
+        {text:'1ere reduction : 50% de 30 = 15 euros. Nouveau prix : 30 - 15 = 15 euros.', correct:2},
+        {text:'Je comprends que deux reductions de 50% successives NE font PAS -100%.', correct:1},
+        {text:'2e reduction : 50% de 15 = 7,50 euros. Nouveau prix : 15 - 7,50 = 7,50 euros.', correct:3}
+      ],
+      explain:'Le raisonnement d\'abord : comprendre pourquoi -50% deux fois ne fait pas -100%. Puis calculer etape par etape. La deuxieme reduction s\'applique sur le NOUVEAU prix, pas sur l\'original.'
+    }
+  ]
+},
+{
+  id:'m4', name:'Module 4 - Echelles : raisonnement',
+  ico:'&#128506;', color:'c-gold',
+  desc:'Comprendre l\'echelle avant de calculer',
+  xp:100, lives:3,
+  exos:[
+    {
+      type:'methode_steps',
+      enonce:'Un plan est a l\'echelle 1/1000. Sur le plan, une route mesure 5 cm. Quelle est sa longueur reelle ?',
+      phase1:{
+        question:'Qu\'est-ce que l\'echelle 1/1000 signifie exactement ?',
+        timer:30,
+        choices:[
+          {text:'1 cm sur le plan = 1000 cm en realite (meme unite). Donc pour convertir plan -> reel : multiplier par 1000.', correct:true, why:'Exact ! L\'echelle s\'exprime toujours avec la MEME unite. 1 cm sur plan = 1000 cm en reel = 10 m.'},
+          {text:'1 m sur le plan = 1000 m en realite. Donc 5 cm = 5000 m.', correct:false, why:'Non ! L\'echelle doit s\'exprimer avec la meme unite. 1 cm plan = 1000 cm reel (pas 1 m plan = 1000 m reel).'},
+          {text:'L\'echelle divise les dimensions : 5 / 1000 = 0,005 cm en realite.', correct:false, why:'Non ! Pour passer du plan a la realite, on MULTIPLIE par le denominateur. Pour passer de la realite au plan, on divise.'}
+        ]
+      },
+      phase2:{
+        titre:'Demonstration plan -> realite :',
+        steps:[
+          {lbl:'Etape 1 : Identifie le denominateur de l\'echelle',
+           explain:'Echelle 1/1000 -> denominateur = <b>1000</b>. C\'est le facteur multiplicateur pour plan -> reel.',
+           note:'',
+           ans:'1000', unit:'(denominateur)', fb:'Oui ! Le denominateur est 1000.'},
+          {lbl:'Etape 2 : Calcule la distance reelle EN CM',
+           explain:'Distance reelle (cm) = distance plan (cm) x denominateur. Ici : 5 x 1000.',
+           note:'5 x 1000 = ?',
+           ans:'5000', unit:'cm', fb:'Parfait ! 5 x 1000 = 5000 cm en realite.'},
+          {lbl:'Etape 3 : Convertis en metres',
+           explain:'5000 cm = ? m. Rappel : 1 m = 100 cm, donc on divise par 100.',
+           note:'5000 / 100 = ?',
+           ans:'50', unit:'m', fb:'Excellent ! 5000 cm = 50 m.'},
+          {lbl:'Conclusion',
+           explain:'Reponds avec les bonnes unites.',
+           note:'"Donc la route mesure ... m en realite."',
+           ans:'50', unit:'m', fb:'Bravo ! Demonstration complete avec conversion.'}
+        ]
+      },
+      phase3:{
+        question:'Pourquoi est-il important de convertir en metres a la fin ?',
+        choices:[
+          {text:'Parce que 5000 cm n\'est pas une mesure intuitive. En metres (50 m), on visualise mieux la distance.', correct:true},
+          {text:'Parce que la reponse en cm serait fausse.', correct:false},
+          {text:'La conversion n\'est pas obligatoire, 5000 cm c\'est juste.', correct:false}
+        ],
+        explain:'5000 cm est mathematiquement juste. Mais en pratique, on exprime les distances en metres. La prof attend une reponse avec des unites appropriees.'
+      }
+    },
+    {
+      type:'erreur',
+      enonce:'Un eleve resout ce probleme : plan a l\'echelle 1/500, distance sur le plan = 3 cm.',
+      context:'Demonstration de l\'eleve :',
+      demo:[
+        {num:1, text:'Echelle 1/500, denominateur = 500'},
+        {num:2, text:'Distance reelle = 3 / 500 = 0,006 cm', isGap:true},
+        {num:3, text:'Donc la distance reelle est 0,006 cm.'}
+      ],
+      question:'L\'eleve a fait une erreur fondamentale. Laquelle ?',
+      choices:[
+        {text:'A l\'etape 2 : pour passer du plan a la realite, il faut MULTIPLIER par 500, pas diviser. 3 x 500 = 1500 cm = 15 m.', correct:true},
+        {text:'A l\'etape 1 : le denominateur est 500, pas 1/500.', correct:false},
+        {text:'A l\'etape 3 : la conclusion devrait etre en metres.', correct:false},
+        {text:'Il n\'y a pas d\'erreur, 0,006 cm est correct.', correct:false}
+      ],
+      explain:'Regle fondamentale : Plan -> Reel = MULTIPLIER par le denominateur. Reel -> Plan = DIVISER par le denominateur. Ici : 3 x 500 = 1500 cm = 15 m en realite.'
+    }
+  ]
+},
+{
+  id:'m5', name:'Module 5 - Defi : tout analyser',
+  ico:'&#127942;', color:'c-green',
+  desc:'Problemes complets - methode + etapes + verification',
+  xp:120, lives:3,
+  exos:[
+    {
+      type:'methode_steps',
+      enonce:'Des rouleaux de tapisserie sont vendus par lots de 4 au prix de 30,80 euros. Combien de rouleaux peut-on acheter avec 338,80 euros ?',
+      phase1:{
+        question:'Ce probleme est inverse : on connait le prix total et on cherche la quantite. Quelle approche ?',
+        timer:30,
+        choices:[
+          {text:'Je cherche le prix d\'1 rouleau (30,80 / 4), puis je divise 338,80 par ce prix unitaire.', correct:true, why:'Excellent raisonnement ! Passage par l\'unite puis division inverse. C\'est la methode la plus claire pour un probleme inverse.'},
+          {text:'Je multiplie 338,80 par 4 et je divise par 30,80.', correct:false, why:'C\'est aussi juste ! Produit en croix : (338,80 x 4) / 30,80 = 44 rouleaux. Les deux methodes fonctionnent.'},
+          {text:'Je cherche combien de lots je peux acheter : 338,80 / 30,80.', correct:false, why:'Bonne idee ! 338,80 / 30,80 = 11 lots x 4 rouleaux = 44 rouleaux. Cette methode fonctionne aussi.'}
+        ]
+      },
+      phase2:{
+        titre:'Methode : nombre de lots puis rouleaux',
+        steps:[
+          {lbl:'Etape 1 : Combien de lots de 4 avec 338,80 euros ?',
+           explain:'Prix d\'1 lot = 30,80 euros. Nombre de lots = 338,80 / <b>30,80</b>.',
+           note:'Pose le calcul : 338,80 / 30,80 = ?',
+           ans:'11', unit:'lots', fb:'Oui ! 338,80 / 30,80 = 11 lots.'},
+          {lbl:'Etape 2 : Nombre total de rouleaux',
+           explain:'Chaque lot contient <b>4</b> rouleaux. 11 lots x 4 = ?',
+           note:'',
+           ans:'44', unit:'rouleaux', fb:'Parfait ! 11 x 4 = 44 rouleaux.'},
+          {lbl:'Conclusion',
+           explain:'Reponds a la question posee.',
+           note:'"Avec 338,80 euros, on peut acheter ... rouleaux."',
+           ans:'44', unit:'rouleaux', fb:'Bravo ! Demonstration complete.'}
+        ]
+      },
+      phase3:{
+        question:'Verification : combien coutent 44 rouleaux ?',
+        choices:[
+          {text:'44 / 4 = 11 lots. 11 x 30,80 = 338,80 euros. La verification confirme la reponse !', correct:true},
+          {text:'44 x 30,80 = 1355,20 euros. La reponse est fausse.', correct:false},
+          {text:'Je n\'ai pas besoin de verifier.', correct:false}
+        ],
+        explain:'Verification inverse : 44 rouleaux = 11 lots. 11 x 30,80 = 338,80 euros. On retrouve le budget de depart. La reponse est correcte !'
+      }
+    },
+    {
+      type:'ordre',
+      enonce:'Probleme : Simon a fait 64 carreaux sur 80 tirs a la petanque. Marcel en a fait 102 sur 120. Qui est le meilleur tireur ?',
+      question:'Dans quel ordre faut-il raisonner pour comparer deux tireurs ?',
+      items:[
+        {text:'Comparer les deux pourcentages : 80% vs 85%. Marcel est meilleur.', correct:4},
+        {text:'Comprendre qu\'on ne peut pas comparer directement (totaux differents).', correct:1},
+        {text:'Calculer le pourcentage de Simon : 64 x 100 / 80 = 80%.', correct:2},
+        {text:'Calculer le pourcentage de Marcel : 102 x 100 / 120 = 85%.', correct:3}
+      ],
+      explain:'Le raisonnement cle : on ne peut pas comparer 64/80 et 102/120 directement car les totaux sont differents. Il faut d\'abord RAMENER a la meme base : le pourcentage (sur 100). Puis comparer.'
+    },
+    {
+      type:'erreur',
+      enonce:'Un eleve compare deux tireurs : Simon (64/80) et Marcel (102/120).',
+      context:'Voici sa conclusion :',
+      demo:[
+        {num:1, text:'Simon : 64 carreaux'},
+        {num:2, text:'Marcel : 102 carreaux'},
+        {num:3, text:'102 > 64, donc Marcel est meilleur tireur.', isGap:true}
+      ],
+      question:'Quel est le probleme avec ce raisonnement ?',
+      choices:[
+        {text:'On ne peut pas comparer directement 64 et 102 car les nombres de tirs sont differents (80 vs 120). Il faut comparer les pourcentages.', correct:true},
+        {text:'L\'etape 3 est correcte : Marcel a plus de carreaux donc il est meilleur.', correct:false},
+        {text:'Il faut additionner les carreaux : 64 + 102 = 166.', correct:false},
+        {text:'Il faut soustraire : 102 - 64 = 38 carreaux d\'ecart.', correct:false}
+      ],
+      explain:'Erreur de raisonnement classique ! 102 > 64 ne suffit pas car Marcel a eu 120 tirs et Simon seulement 80. Simon : 64/80 = 80%. Marcel : 102/120 = 85%. Marcel est meilleur PROPORTIONNELLEMENT.'
+    }
+  ]
+}
+];
+
+// ENCOURAGEMENTS
+var ENC={
+  perfect:[
+    {star:'&#127942;',txt:'PARFAIT ! Tu as choisi les bonnes methodes ET detaille toutes les etapes ! La prof va adorer !'},
+    {star:'&#11088;',txt:'INCROYABLE ! Tu raisonnes comme un mathematicien ! Continue comme ca !'},
+    {star:'&#128293;',txt:'FEU ! Methodes correctes, etapes completes, verifications faites. 4/4 sur la copie !'}
+  ],
+  good:[
+    {star:'&#128512;',txt:'Bien joue ! Tu progresses sur le raisonnement. Refais les exercices rates !'},
+    {star:'&#128170;',txt:'Bon travail ! Quelques methodes a revoir mais tu es sur la bonne voie !'},
+    {star:'&#128077;',txt:'C\'est bien ! Continue a reflechir a la methode AVANT de calculer !'}
+  ],
+  low:[
+    {star:'&#127807;',txt:'Continue ! Le raisonnement s\'apprend avec la pratique. Recommence !'},
+    {star:'&#128161;',txt:'Ne te decourage pas ! L\'important c\'est de comprendre POURQUOI on fait chaque etape.'},
+    {star:'&#128260;',txt:'Courage ! Relis les explications et retente. Tu vas progresser !'}
+  ]
+};
+function getEnc(ok,tot){var p=tot>0?ok/tot:0;var b=p>=1?ENC.perfect:p>=0.6?ENC.good:ENC.low;return b[Math.floor(Math.random()*b.length)];}
+
+// STATE
+var st={xp:0,done:{}};
+function loadSt(){try{var s=JSON.parse(localStorage.getItem('pv2-st')||'{}');st=Object.assign({xp:0,done:{}},s);}catch(e){}}
+function saveSt(){localStorage.setItem('pv2-st',JSON.stringify(st));}
+
+// ENGINE
+var cur={mod:null,exos:[],idx:0,score:0,correct:0,lives:3,answered:false,errors:[]};
+var methodTimer=null;
+var methodTimeLeft=30;
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});document.getElementById(id).classList.add('active');document.getElementById('app').scrollTop=0;}
+function goHome(){stopMethodTimer();showMiniTimer(false);showScreen('screen-home');renderHome();}
+function stopMethodTimer(){if(methodTimer){clearInterval(methodTimer);methodTimer=null;}}
+function showMiniTimer(show){document.getElementById('mini-timer').classList[show?'remove':'add']('hidden');}
+
+function renderHome(){
+  document.getElementById('xp-disp').textContent=st.xp;
+  document.getElementById('xp-count').textContent=st.xp+' XP';
+  var maxXp=MODULES.reduce(function(a,m){return a+m.xp;},0);
+  document.getElementById('xp-fill').style.width=Math.min(100,Math.round((st.xp/maxXp)*100))+'%';
+  var list=document.getElementById('mods-list');list.innerHTML='';
+  MODULES.forEach(function(m){
+    var done=!!st.done[m.id];
+    var card=document.createElement('div');card.className='mod-card '+m.color;
+    if(done){var ds=document.createElement('div');ds.className='mod-done';ds.innerHTML='&#10004;&#65039;';card.appendChild(ds);}
+    var hdr=document.createElement('div');hdr.className='mod-hdr';
+    var ic=document.createElement('div');ic.className='mod-ico';ic.innerHTML=m.ico;
+    var inf=document.createElement('div');inf.className='mod-inf';
+    inf.innerHTML='<div class="mod-nm">'+m.name+'</div><div class="mod-ds">'+m.desc+'</div>';
+    hdr.appendChild(ic);hdr.appendChild(inf);card.appendChild(hdr);
+    var tags=document.createElement('div');tags.className='mod-tags';
+    tags.innerHTML='<span class="mod-tag">'+m.exos.length+' exercices</span><span class="mod-tag">&#10084; 3 vies</span><span class="mod-tag">&#11088; '+m.xp+' XP</span>';
+    card.appendChild(tags);
+    card.addEventListener('click',function(){startMod(m);});
+    list.appendChild(card);
+  });
+}
+
+function startMod(m){
+  stopMethodTimer();showMiniTimer(false);
+  cur.mod=m;cur.exos=m.exos.slice();
+  cur.idx=0;cur.score=0;cur.correct=0;
+  cur.lives=m.lives||3;cur.answered=false;cur.errors=[];
+  showScreen('screen-session');
+  renderLives();renderExo();
+}
+
+function renderLives(){
+  var w=document.getElementById('lives-wrap');w.innerHTML='';
+  for(var i=0;i<3;i++){var h=document.createElement('span');h.className='heart'+(i>=cur.lives?' lost':'');h.innerHTML='&#10084;&#65039;';w.appendChild(h);}
+}
+function loseLife(){
+  cur.lives=Math.max(0,cur.lives-1);renderLives();
+}
+
+function renderExo(){
+  var total=cur.exos.length;
+  document.getElementById('q-pfill').style.width=Math.round((cur.idx/total)*100)+'%';
+  document.getElementById('q-lbl').textContent=(cur.idx+1)+'/'+total;
+  if(cur.idx>=total){endMod();return;}
+  var exo=cur.exos[cur.idx];cur.answered=false;
+  stopMethodTimer();showMiniTimer(false);
+  var c=document.getElementById('session-content');
+  while(c.firstChild)c.removeChild(c.firstChild);
+  if(exo.type==='methode_steps')doMethodeSteps(exo,c);
+  else if(exo.type==='erreur')doErreur(exo,c);
+  else if(exo.type==='ordre')doOrdre(exo,c);
+}
+
+function advance(){cur.idx++;document.getElementById('app').scrollTop=0;renderExo();}
+function mkBtn(html,cls,fn){var b=document.createElement('button');b.className=cls;b.innerHTML=html;if(fn)b.addEventListener('click',fn);return b;}
+function mkFB(c){var fb=document.createElement('div');fb.className='feedback';c.appendChild(fb);return fb;}
+function showFB(fb,ok,msg){fb.className='feedback '+(ok?'ok':'ko');fb.innerHTML='<div class="fbt">'+(ok?'&#10004; Correct !':'&#10006; Pas tout a fait...')+'</div><div class="fbd">'+(msg||'')+'</div>';}
+function mkNext(c,label){var b=mkBtn((label||'Exercice suivant')+' &#8594;','btn-next',advance);b.style.display='none';c.appendChild(b);return b;}
+
+// ══════════════════════════════════
+// EXERCICE METHODE + ETAPES
+// ══════════════════════════════════
+function doMethodeSteps(exo,c){
+  // ENONCE
+  var env=document.createElement('div');env.className='enonce-card';
+  env.innerHTML='<div class="enonce-lbl">&#128221; Probleme</div><div class="enonce-text">'+exo.enonce+'</div>';
+  c.appendChild(env);
+
+  // PHASE 1 : Méthode avec timer
+  var p1=exo.phase1;
+  var p1bar=document.createElement('div');p1bar.className='phase-bar p1';
+  p1bar.innerHTML='<div class="phase-icon">&#129504;</div><div class="phase-info"><div class="phase-title">Phase 1 — Choisis la methode ('+p1.timer+'s)</div><div class="phase-desc">Reflechis au COMMENT avant de calculer</div></div>';
+  c.appendChild(p1bar);
+
+  showMiniTimer(true);
+  methodTimeLeft=p1.timer;
+  updateMiniTimer();
+  methodTimer=setInterval(function(){
+    methodTimeLeft--;updateMiniTimer();
+    if(methodTimeLeft<=0){
+      stopMethodTimer();
+      // Auto-fail si pas repondu
+      if(!p1Answered){
+        p1Answered=true;
+        methBtns.forEach(function(b){b.disabled=true;});
+        var fb=document.getElementById('p1-fb');
+        if(fb){fb.className='feedback ko';fb.innerHTML='<div class="fbt">&#9201; Temps ecoule !</div><div class="fbd">Entraine-toi a identifier la methode plus vite. La bonne reponse etait : '+p1.choices.filter(function(c){return c.correct;})[0].text+'</div>';}
+        loseLife();
+        cur.errors.push({q:'Methode - '+exo.enonce.substring(0,50)+'...', ans:p1.choices.filter(function(ch){return ch.correct;})[0].text});
+        document.getElementById('p1-fb').style.display='block';
+        // Unlock phase 2
+        setTimeout(function(){unlockPhase2(exo,c,false);},1000);
+      }
+    }
+  },1000);
+
+  var p1Answered=false;
+  var methWrap=document.createElement('div');methWrap.className='methode-choices';
+  var methQuestion=document.createElement('div');methQuestion.className='methode-question';methQuestion.textContent=p1.question;
+  c.appendChild(methQuestion);
+  var methBtns=[];
+  p1.choices.forEach(function(ch){
+    var b=document.createElement('button');b.className='methode-btn';b.innerHTML=ch.text;
+    b.addEventListener('click',function(){
+      if(p1Answered)return;
+      p1Answered=true;
+      stopMethodTimer();showMiniTimer(false);
+      methBtns.forEach(function(x){x.disabled=true;});
+      var ok=ch.correct;
+      b.classList.add(ok?'ok':'ko');
+      if(!ok){
+        methBtns.forEach(function(x){if(x.innerHTML===p1.choices.filter(function(c){return c.correct;})[0].text)x.classList.add('ok');});
+        loseLife();
+        cur.errors.push({q:'Methode - '+exo.enonce.substring(0,50)+'...', ans:p1.choices.filter(function(c2){return c2.correct;})[0].text});
+      } else {cur.score+=10;cur.correct++;}
+      // Show WHY box
+      var why=document.createElement('div');why.className='why-box';why.style.display='block';
+      why.innerHTML='<div class="why-title">'+(ok?'&#10004; Pourquoi c\'est correct':'&#128161; Pourquoi c\'est la bonne methode')+'</div><div class="why-text">'+ch.why+'</div>';
+      methWrap.appendChild(why);
+      // Unlock phase 2 after 1s
+      setTimeout(function(){unlockPhase2(exo,c,ok);},800);
+    });
+    methBtns.push(b);methWrap.appendChild(b);
+  });
+  // placeholder for feedback
+  var p1fb=document.createElement('div');p1fb.className='feedback';p1fb.id='p1-fb';methWrap.appendChild(p1fb);
+  c.appendChild(methWrap);
+}
+
+function unlockPhase2(exo,c,p1ok){
+  var p2=exo.phase2;
+  // Phase 2 bar
+  var p2bar=document.createElement('div');p2bar.className='phase-bar p2';
+  p2bar.innerHTML='<div class="phase-icon">&#9999;&#65039;</div><div class="phase-info"><div class="phase-title">Phase 2 — Detaille les etapes</div><div class="phase-desc">Chrono en pause — prends le temps de poser tes calculs !</div></div>';
+  c.appendChild(p2bar);
+  var p2note=document.createElement('div');p2note.style.cssText='font-size:13px;font-weight:700;color:var(--orange);margin-bottom:10px;text-align:center';p2note.textContent=p2.titre;
+  c.appendChild(p2note);
+
+  var stepsArea=document.createElement('div');stepsArea.className='steps-area';
+  var stepElems=[];
+  var totalS=p2.steps.length;
+  var doneS=0;
+  var anyStepWrong=false;
+  var nb=mkNext(c,'Passer a la phase 3');
+
+  p2.steps.forEach(function(step,i){
+    var blk=document.createElement('div');blk.className='step-blk'+(i===0?' active':' locked');
+    var hdr2=document.createElement('div');hdr2.className='step-hdr';
+    var dot=document.createElement('div');dot.className='step-dot'+(i===0?' active':'');dot.textContent=i+1;
+    var lbl=document.createElement('div');lbl.className='step-lbl'+(i===0?' active':'');lbl.textContent=step.lbl;
+    hdr2.appendChild(dot);hdr2.appendChild(lbl);blk.appendChild(hdr2);
+    var exp=document.createElement('div');exp.className='step-explain';exp.innerHTML=step.explain;blk.appendChild(exp);
+    if(step.note){var note=document.createElement('div');note.className='step-note';note.textContent=step.note;blk.appendChild(note);}
+    var row=document.createElement('div');row.className='step-row';
+    var inp=document.createElement('input');inp.type='text';inp.className='step-inp';inp.setAttribute('autocomplete','off');inp.setAttribute('inputmode','decimal');inp.placeholder='?';
+    if(step.unit){var ul=document.createElement('div');ul.className='step-unit';ul.textContent=step.unit;row.appendChild(inp);row.appendChild(ul);}
+    else{row.appendChild(inp);}
+    var vBtn=document.createElement('button');vBtn.className='step-btn';vBtn.textContent='OK';
+    row.appendChild(vBtn);blk.appendChild(row);
+    var sfb=document.createElement('div');sfb.className='step-fb';blk.appendChild(sfb);
+    if(i>0)inp.disabled=true;
+    stepsArea.appendChild(blk);
+    stepElems.push({blk:blk,dot:dot,lbl:lbl,inp:inp,vBtn:vBtn,sfb:sfb});
+
+    (function(idx,s,el){
+      function validate(){
+        if(el.inp.disabled)return;
+        var v=el.inp.value.trim().replace(',','.');if(!v)return;
+        el.inp.disabled=true;el.vBtn.disabled=true;
+        var ok=Math.abs(parseFloat(v)-parseFloat(s.ans))<0.02;
+        el.inp.className='step-inp '+(ok?'ok':'ko');
+        el.sfb.className='step-fb '+(ok?'ok':'ko');
+        el.sfb.innerHTML=(ok?'&#10004; '+s.fb:'&#10006; Reponse : '+s.ans+(s.unit?' '+s.unit:''));
+        el.dot.className='step-dot done';el.blk.className='step-blk done';
+        if(!ok){anyStepWrong=true;if(idx===0)loseLife();}
+        else if(idx===0){cur.score+=8;}
+        doneS++;
+        if(idx+1<totalS){
+          var ne=stepElems[idx+1];
+          ne.blk.className='step-blk active';ne.dot.className='step-dot active';ne.lbl.className='step-lbl active';
+          ne.inp.disabled=false;setTimeout(function(){ne.inp.focus();document.getElementById('app').scrollTop+=70;},80);
+        } else {
+          // All steps done -> unlock phase 3
+          setTimeout(function(){unlockPhase3(exo,c,nb,!anyStepWrong);},500);
+        }
+      }
+      el.vBtn.addEventListener('click',validate);
+      el.inp.addEventListener('keydown',function(e){if(e.key==='Enter')validate();});
+    })(i,step,stepElems[i]);
+  });
+  c.appendChild(stepsArea);
+  setTimeout(function(){if(stepElems.length)stepElems[0].inp.focus();},100);
+}
+
+function unlockPhase3(exo,c,nb,stepsOk){
+  var p3=exo.phase3;
+  var p3bar=document.createElement('div');p3bar.className='phase-bar p3';
+  p3bar.innerHTML='<div class="phase-icon">&#10003;&#65039;</div><div class="phase-info"><div class="phase-title">Phase 3 — Verifie la coherence</div><div class="phase-desc">Une bonne reponse doit toujours avoir du sens !</div></div>';
+  c.appendChild(p3bar);
+  var qt=document.createElement('div');qt.className='val-question';qt.textContent=p3.question;c.appendChild(qt);
+  var choices=document.createElement('div');choices.className='val-choices';
+  var valBtns=[];
+  p3.choices.forEach(function(ch){
+    var b=document.createElement('button');b.className='val-btn';b.textContent=ch.text;
+    b.addEventListener('click',function(){
+      valBtns.forEach(function(x){x.disabled=true;});
+      var ok=ch.correct;b.classList.add(ok?'ok':'ko');
+      if(!ok){valBtns.forEach(function(x){if(x.textContent===p3.choices.filter(function(c){return c.correct;})[0].text)x.classList.add('ok');});}
+      else{cur.score+=5;if(stepsOk&&cur.correct>0||true)launchConfetti();}
+      var expFb=document.createElement('div');expFb.className='feedback '+(ok?'ok':'ko');expFb.style.display='block';expFb.style.marginTop='10px';
+      expFb.innerHTML='<div class="fbt">'+(ok?'&#10004; Bonne verification !':'&#10006; Attention...')+'</div><div class="fbd">'+p3.explain+'</div>';
+      choices.appendChild(expFb);
+      nb.style.display='block';
+      document.getElementById('app').scrollTop=document.getElementById('app').scrollHeight;
+    });
+    valBtns.push(b);choices.appendChild(b);
+  });
+  c.appendChild(choices);c.appendChild(nb);
+  document.getElementById('app').scrollTop+=80;
+}
+
+// ══════════════════════════════════
+// EXERCICE ERREUR A REPERER
+// ══════════════════════════════════
+function doErreur(exo,c){
+  var env=document.createElement('div');env.className='enonce-card';
+  env.innerHTML='<div class="enonce-lbl">&#128269; Trouve l\'erreur</div><div class="enonce-text">'+exo.enonce+'</div>';
+  c.appendChild(env);
+  var pbar=document.createElement('div');pbar.className='phase-bar p1';
+  pbar.innerHTML='<div class="phase-icon">&#128269;</div><div class="phase-info"><div class="phase-title">Analyse la demonstration</div><div class="phase-desc">Identifie ce qui ne va pas dans le raisonnement</div></div>';
+  c.appendChild(pbar);
+  // Context
+  if(exo.context){var ctx=document.createElement('div');ctx.style.cssText='font-size:13px;font-weight:700;color:var(--txt2);margin-bottom:8px';ctx.textContent=exo.context;c.appendChild(ctx);}
+  // Demo display
+  var demo=document.createElement('div');demo.className='error-demo';
+  demo.innerHTML='<div class="error-demo-title">&#128221; Demonstration :</div>';
+  exo.demo.forEach(function(line){
+    if(!line.text&&!line.isGap)return;
+    var row=document.createElement('div');row.className='error-line';
+    var num=document.createElement('div');num.className='error-num';num.textContent=line.num+'.';
+    if(line.isGap){
+      var gap=document.createElement('div');gap.className='error-gap';gap.textContent=line.text||'... (etape manquante)';
+      row.appendChild(num);row.appendChild(gap);
+    } else {
+      var txt=document.createElement('div');txt.style.flex='1';txt.textContent=line.text;
+      row.appendChild(num);row.appendChild(txt);
+    }
+    demo.appendChild(row);
+  });
+  c.appendChild(demo);
+  var qt=document.createElement('div');qt.className='methode-question';qt.textContent=exo.question;c.appendChild(qt);
+  var grid=document.createElement('div');grid.className='methode-choices';
+  var fb=mkFB(c);var nb=mkNext(c);var btns=[];
+  shuffle(exo.choices.slice()).forEach(function(ch){
+    var b=document.createElement('button');b.className='methode-btn';b.textContent=ch.text;
+    b.addEventListener('click',function(){
+      if(cur.answered)return;cur.answered=true;
+      btns.forEach(function(x){x.disabled=true;});
+      var ok=ch.correct;b.classList.add(ok?'ok':'ko');
+      if(!ok){btns.forEach(function(x){if(x.textContent===exo.choices.filter(function(c){return c.correct;})[0].text)x.classList.add('ok');});loseLife();cur.errors.push({q:exo.enonce.substring(0,50),ans:exo.choices.filter(function(c){return c.correct;})[0].text});}
+      else{cur.score+=12;cur.correct++;launchConfetti();}
+      showFB(fb,ok,exo.explain);nb.style.display='block';
+    });
+    btns.push(b);grid.appendChild(b);
+  });
+  c.insertBefore(grid,fb);
+}
+
+// ══════════════════════════════════
+// EXERCICE ORDRE DES ÉTAPES
+// ══════════════════════════════════
+function doOrdre(exo,c){
+  var env=document.createElement('div');env.className='enonce-card';
+  env.innerHTML='<div class="enonce-lbl">&#128260; Remets dans l\'ordre</div><div class="enonce-text">'+exo.enonce+'</div>';
+  c.appendChild(env);
+  var pbar=document.createElement('div');pbar.className='phase-bar p2';
+  pbar.innerHTML='<div class="phase-icon">&#128260;</div><div class="phase-info"><div class="phase-title">Ordre du raisonnement</div><div class="phase-desc">Numerote les etapes dans le bon ordre</div></div>';
+  c.appendChild(pbar);
+  var qt=document.createElement('div');qt.className='methode-question';qt.textContent=exo.question;c.appendChild(qt);
+  var area=document.createElement('div');area.className='order-area';
+  var shuffled=shuffle(exo.items.slice());
+  var selects=[];
+  shuffled.forEach(function(item){
+    var row=document.createElement('div');row.className='order-item';
+    var sel=document.createElement('select');sel.className='order-sel';
+    var def=document.createElement('option');def.value='';def.textContent='?';sel.appendChild(def);
+    for(var n=1;n<=exo.items.length;n++){var o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);}
+    var txt=document.createElement('div');txt.className='order-txt';txt.textContent=item.text;
+    row.appendChild(sel);row.appendChild(txt);
+    selects.push({sel:sel,correct:item.correct});
+    area.appendChild(row);
+  });
+  c.appendChild(area);
+  var fb=mkFB(c);var nb=mkNext(c);
+  c.appendChild(mkBtn('Verifier l\'ordre','btn-check',function(){
+    if(cur.answered)return;cur.answered=true;
+    var allOk=true;var wrong=0;
+    selects.forEach(function(item){
+      var v=parseInt(item.sel.value);var ok=(v===item.correct);
+      item.sel.closest('.order-item').classList.add(ok?'ok':'ko');
+      item.sel.disabled=true;if(!ok){allOk=false;wrong++;}
+    });
+    if(allOk){cur.score+=15;cur.correct++;launchConfetti();showFB(fb,true,'Parfait ! Tu maitrises l\'ordre du raisonnement !');}
+    else{loseLife();cur.errors.push({q:exo.enonce.substring(0,50),ans:'Voir le bon ordre'});showFB(fb,false,wrong+' erreur(s). '+exo.explain);}
+    nb.style.display='block';
+  }));
+  c.appendChild(fb);c.appendChild(nb);
+}
+
+function updateMiniTimer(){
+  var t=methodTimeLeft;var total=30;
+  var pct=total>0?t/total:0;var offset=81.7*(1-pct);
+  var fg=document.getElementById('mini-fg'),num=document.getElementById('mini-tnum');
+  if(fg){fg.style.strokeDashoffset=offset;fg.className='mini-tfg'+(t<=10?' urgent':t<=15?' warn':'');}
+  if(num){num.textContent=t;num.className='timer-num'+(t<=10?' urgent':t<=15?' warn':'');}
+}
+
+function endMod(){
+  stopMethodTimer();showMiniTimer(false);
+  var m=cur.mod;
+  var qCount=cur.exos.length;
+  var xpG=Math.round(m.xp*(cur.correct/Math.max(1,qCount)));
+  xpG=Math.max(xpG,cur.lives>0?5:0);
+  st.xp+=xpG;st.done[m.id]=true;saveSt();
+  document.getElementById('xp-disp').textContent=st.xp;
+  var enc=getEnc(cur.correct,qCount);
+  document.getElementById('enc-star').innerHTML=enc.star;
+  document.getElementById('enc-txt').textContent=enc.txt;
+  document.getElementById('res-emb').innerHTML=cur.correct>=qCount*0.8?'&#127942;':cur.correct>=qCount*0.5?'&#128170;':'&#128260;';
+  document.getElementById('res-title').textContent=cur.correct>=qCount*0.8?'Excellent raisonnement !':cur.correct>=qCount*0.5?'Bon travail !':'Continue !';
+  document.getElementById('res-sub').textContent=m.name+' termine !';
+  document.getElementById('res-ok').textContent=cur.correct+'/'+qCount;
+  document.getElementById('res-xp').textContent='+'+xpG;
+  var errEl=document.getElementById('res-errors');errEl.innerHTML='';
+  if(cur.errors.length>0){
+    var rc=document.createElement('div');rc.className='errors-box';
+    rc.innerHTML='<div class="errors-title">&#128204; A retravailler :</div>';
+    cur.errors.forEach(function(e){
+      var item=document.createElement('div');item.className='error-item';
+      item.innerHTML='<div class="error-q">'+e.q+'</div><div class="error-a">&#10004; '+e.ans+'</div>';
+      rc.appendChild(item);
+    });
+    errEl.appendChild(rc);
+  }
+  if(xpG>5)launchConfetti();
+  showScreen('screen-results');
+}
+
+function launchConfetti(){
+  var w=document.getElementById('confetti-wrap');
+  var cols=['#4338CA','#818CF8','#0D9488','#EA580C','#D97706','#16A34A','#C4B5FD'];
+  for(var i=0;i<18;i++){
+    var cf=document.createElement('div');cf.className='confetto';
+    cf.style.cssText='left:'+Math.random()*100+'%;top:-10px;width:'+(6+Math.random()*8)+'px;height:'+(6+Math.random()*8)+'px;background:'+cols[Math.floor(Math.random()*cols.length)]+';animation-duration:'+(1.2+Math.random()*1.5)+'s;animation-delay:'+Math.random()*0.4+'s';
+    w.appendChild(cf);setTimeout(function(el){el.remove();},2500,cf);
+  }
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+document.addEventListener('DOMContentLoaded',function(){
+  loadSt();renderHome();
+  document.getElementById('btn-back').addEventListener('click',goHome);
+  document.getElementById('btn-retry').addEventListener('click',function(){startMod(cur.mod);});
+  document.getElementById('btn-home-res').addEventListener('click',goHome);
+  document.getElementById('to-retry').addEventListener('click',function(){document.getElementById('to-ov').classList.add('hidden');startMod(cur.mod);});
+  document.getElementById('to-home').addEventListener('click',function(){document.getElementById('to-ov').classList.add('hidden');goHome();});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+});
+</script>
+</body>
+</html>
